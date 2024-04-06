@@ -10,7 +10,7 @@
     * [StoredLocalizator](#StoredLocalizator)
   * [LangHelper](#LangHelper)
 * Real Case: [How to create localized console interface with supported language changing](#Пример-Программы)
-  * [Code](#Код)
+  * [Код](#Код)
   * [Вывод](#Вывод)
 
 [IETF-Lang]: https://en.wikipedia.org/wiki/IETF_language_tag

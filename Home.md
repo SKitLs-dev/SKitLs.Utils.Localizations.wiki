@@ -1,12 +1,26 @@
 # SKitLs.Utils.Localizations
 
 # Contents
+* [Usage Example](#Usage-Example)
+  * [Create Language Pack](#Create-Language-Pack)
+  * [Access Language Packs](#Access-Language-Packs)
+  * [Resolve Strings](#Resolve-Strings)
+* [Model](#Model)
+  * [ILocalizator](#ILocalizator)
+    * [StoredLocalizator](#StoredLocalizator)
+  * [LangHelper](#LangHelper)
+* Real Case: [How to create localized console interface with supported language changing](#Program-Example)
+  * [Code](#Code)
+  * [Outputs](#Outputs)
+
+[IETF-Lang]: https://en.wikipedia.org/wiki/IETF_language_tag
+[IETF-Lang-MUsed]: https://en.wikipedia.org/wiki/IETF_language_tag#List_of_common_primary_language_subtags
 
 # Usage Example
 
 ## Create Language Pack
 
-At the moment only JSON packs are available. To create one use next pattern: `{lang}*.json` where {lang} is [IETF language tag](https://en.wikipedia.org/wiki/IETF_language_tag). You can type anything instead of '*' char (ex. `en.app.json`).
+At the moment only JSON packs are available. To create one use next pattern: `{lang}*.json` where {lang} is [IETF language tag][IETF-Lang]. You can type anything instead of '*' char (ex. `en.app.json`).
 
 Language pack contains dictionary with the pattern: `"key": "value"`. Values supports `{0}` tags for [formatting](https://learn.microsoft.com/en-us/dotnet/api/system.string.format?view=net-8.0).
 
@@ -18,7 +32,9 @@ Here is example packs content:
   "typeLang": "Type language key (or {0}):",
   "exitKey": "exit",
   "example": "Language switched to English",
-  "formatMe": "You have typed: \"{0}\""
+  "formatMe": "You have typed: \"{0}\"",
+
+  "excep.LangNotSupported": "This language is not supported"
 }
 ```
 
@@ -28,7 +44,9 @@ Here is example packs content:
   "typeLang": "Escriba la clave de idioma (o {0}):",
   "exitKey": "salir",
   "example": "Idioma cambiado a español",
-  "formatMe": "Has escrito: \"{0}\""
+  "formatMe": "Has escrito: \"{0}\"",
+
+  "excep.LangNotSupported": "El idioma ingresado no es compatible"
 }
 ```
 
@@ -38,13 +56,15 @@ Here is example packs content:
   "typeLang": "Введите язык (или {0}):",
   "exitKey": "выйти",
   "example": "Язык сменён на русский",
-  "formatMe": "Вы ввели: \"{0}\""
+  "formatMe": "Вы ввели: \"{0}\"",
+
+  "excep.LangNotSupported":  "Введённый язык не поддерживается"
 }
 ```
 
-## Get Language Packs
+## Access Language Packs
 
-To get langpacks initialize a new instance of `ILocalizator`. The only implementation at the moment is `StoredLocalizator`. Create one, using the path to your saved packs.
+To get langpacks initialize a new instance of [`ILocalizator`](#ILocalizator). The only implementation at the moment is [`StoredLocalizator`](#StoredLocalizator). Create one, using the path to your saved packs.
 
 ```C#
 var storage = new StoredLocalizator("locals");
@@ -61,84 +81,151 @@ In this example your projects' hierarchy could look like this:
 
 ## Resolve Strings
 
-To resolve appropriate string use `ILocalizator.ResolveString(...)` or `ILocalizator.ResolveStringOrFallback(...)` methods.
+To resolve appropriate string use `ILocalizator.ResolveString(...)` or `ILocalizator.ResolveStringOrFallback(...)` methods. You can pass `params string[]` to format resolved string.
 
 ```C#
+var helloMessage = storage.ResolveString(
+    lang: LanguageCode.EN,
+    key: "typeLang",
+    format: exitKey);
+```
+
+Assuming `exitKey = "exit"` this code will return `Type language key (or exit):` (based on [language pack](#Create-Language-Pack)).
+
+See [Program Example section](#Program-Example) to get the real code for clarity.
 
 _[Back to Contents](#Contents)_
 
+
 # Model
 
-## Usage
+| Type           | Member            | Description
+| :------------: | :---------------: | ---------------
+| `enum`         | LanguageCode      | Represents some of the more commonly used primary [language subtags][IETF-Lang-MUsed].
+| `interface`    | [ILocalizator](#ILocalizator)            | Provides a specialized mechanism for localizing strings based on the given language key.
+| `class`        | [StoredLocalizator](#StoredLocalizator ) | `ILocalizator` default implementation. Optimizes performance by preloading all localizations.
+| `static class` | [LangHelper](#LangHelper)                | Provides helper methods for working with language codes.
 
-1. Create locals JSON
+## ILocalizator
 
-    "path/to/locals/en.name.json"
-    ```JSON
+| Type           | Member                         | Description
+| :------------: | :----------------------------- | ---------------
+| `string`       | `NotDefinedKey`                | The key for the "NotDefined" message.
+| `LanguageCode` | `DefaultLanguage`              | The default language code.
+| `string`       | `LocalsPath`                   | The path to the localization resource files.
+| `string?`      | `ResolveString(...)`           | Resolves the localized string for the specified language key and key identifier.
+| `string`       | `ResolveStringOrFallback(...)` | Resolves the localized string for the specified language key and key identifier or returns a fallback string.
+
+### StoredLocalizator
+
+The `StoredLocalizator` is `ILocalizator` default implementation.
+
+Optimizes performance by preloading all localizations to the `Dictionary<string, Dictionary<LanguageCode, string>> Localizations` during initialization. Trading memory consumption for increased speed.
+
+### GateLocalizator
+
+_Not Implemented Yet_
+
+Reduces memory load by resolving the required dictionary during run-time. Degrades processing speed.
+
+### FastAccessLocalizator
+
+_Not Implemented Yet_
+
+Stores part of the most used strings in-memory.
+
+## LangHelper
+
+Special static class, provides helper methods for working with language codes.
+
+| Type           | Member                         | Description
+| :------------: | :----------------------------- | ---------------
+| `LanguageCode` | `FromTag(string tag)`          | Converts a language tag to a corresponding `LanguageCode` enumeration value.
+
+# Program Example
+
+### The idea
+
+A localized console interface that allows you to change your language.
+
+### Details
+
+This code in a `while (true)` loop will ask the user to enter the language code.
+
+After changing the language, the program will notify about this and update the default language.
+
+If the language is not supported, an error will be thrown with a localized message code.
+
+## Code
+
+_v.3.0.1_
+
+```C#
+    internal class Program
     {
-        "local.KeyNotDefined": "String with a key {1} is not defined in language {0} ({2}). Format params: ",
-        "welcome_message": "Welcome to the project!",
-        "greeting": "Welcome, {0}!",
-        "farewell_message": "See you soon!"
+        static void Main(string[] args)
+        {
+            // Initialize new ILocalizator
+            var storage = new StoredLocalizator("locals");
+
+            while (true)
+            {
+                try
+                {
+                    // Get localization for the "exit" key
+                    // Use null-lang to use default one
+                    var exitKey = storage.ResolveString(
+                        lang: null,
+                        key: "exitKey",
+                        resolveDefault: true)
+                        ?? throw new ArgumentException("excep.LangNotSupported");
+
+                    // Get Hello-Message and format with "exit" button
+                    var helloMessage = storage.ResolveString(
+                        lang: null,
+                        key: "typeLang",
+                        resolveDefault: true,
+                        format: exitKey);
+                    Console.WriteLine(helloMessage);
+
+                    // Get input
+                    var input = Console.ReadLine();
+
+                    if (string.IsNullOrEmpty(input))
+                        continue;
+                    if (input.Equals(exitKey, StringComparison.CurrentCultureIgnoreCase))
+                        break;
+
+                    // Get lang enum from input tag
+                    var lang = LangHelper.FromTag(input.Replace("+", ""));
+
+                    string? resolved = null;
+                    if (input.Contains('+'))
+                    {
+                        resolved = storage.ResolveStringOrFallback(lang, "notdef", true);
+                    }
+                    else
+                    {
+                        resolved = storage.ResolveString(lang, "example", false) ?? throw new ArgumentException("excep.LangNotSupported");
+                        
+                        // Update default language
+                        storage.DefaultLanguage = lang;
+                    }
+                    
+                    Console.WriteLine(resolved);
+                }
+                catch (ArgumentException e)
+                {
+                    var errorMes = storage.ResolveString(LanguageCode.EN, e.Message, true);
+                    Console.WriteLine(errorMes);
+                }
+            }
+        }
     }
-    ```
+```
 
-    "path/to/locals/ru.name.json"
-    ```JSON
-    {
-        "local.KeyNotDefined": "Строка с ключом {1} не определена в языковом пакете {0} ({2}). Параметры форматирования: ",
-        "welcome_message": "Добро пожаловать в проект!",
-        "greeting": "Добро пожаловать, {0}!",
-        "farewell_message": "До встречи!"
-    }
-    ```
+## Outputs
 
-    "path/to/locals/fr.name.json"
-    ```JSON
-    {
-        "local.KeyNotDefined": "La chaîne avec une clé {1} n'est pas définie dans le langage {0} ({2}). Paramètres de format: ",
-        "welcome_message": "Bienvenue dans le projet!",
-        "greeting": "Bienvenue, {0}!",
-    }
-    ```
+![Output example](https://github.com/SKitLs-dev/SKitLs.Utils.Localizations/assets/133913792/c1464047-3b8f-4731-9aa7-9b4e2c9c91c6)
 
-    "path/to/locals/es.name.json"
-    ```JSON
-    { }
-    ```
-
-2. Initialize the DefaultLocalizator:
-
-    ```C#
-    ILocalizator localizator = new DefaultLocalizator("path/to/locals"); // "resources/locals" by default
-    ```
-
-3. Resolve Localized Strings:
-
-    ```C#
-    // Example: Resolve a localized string for the English language (EN) with a specific key.
-    string localizedString = localizator.ResolveString(LangKey.EN, "welcome_message");
-    // -> Welcome to the project!
-
-    // Example: Resolve a localized string with format parameters.
-    string formattedString = localizator.ResolveString(LangKey.RU, "greeting", "John Doe");
-    // -> Добро пожаловать, John Doe!
-    ```
-
-4. Fallback Localization:
-
-    ```C#
-    // Example: Fallback to English (EN) if the string is not defined in the specified language.
-    string fallbackString = localizator.ResolveString(LangKey.FR, "farewell_message");
-    // [FR.farewell_message = None] => [EN.farewell_message]
-    // -> See you soon!
-
-    // Example: Fallback to a predefined "Not Defined" string with format parameters.
-    string notDefinedString = localizator.ResolveString(LangKey.ES, "invalid_input", "param1", "param2");
-    // [ES.invalid_input = None] => [EN.invalid_input = None] => [EN.NotDefined]
-    // -> String with a key invalid_input is not defined in language ES ("path/to/locals"). Format params: param1, param2.
-    ```
-
-By following these steps, you can seamlessly integrate the localization framework into your project, ensuring a smooth and localized user experience.
-
-Customize the localization resource files to cater to different language options and enhance the international appeal of your application.
+_[Back to Contents](#Contents)_

@@ -1,5 +1,73 @@
-Welcome to the SKitLs.Utils.Localizations wiki!
+# SKitLs.Utils.Localizations
 
+# Contents
+
+# Usage Example
+
+## Create Language Pack
+
+At the moment only JSON packs are available. To create one use next pattern: `{lang}*.json` where {lang} is [IETF language tag](https://en.wikipedia.org/wiki/IETF_language_tag). You can type anything instead of '*' char (ex. `en.app.json`).
+
+Language pack contains dictionary with the pattern: `"key": "value"`. Values supports `{0}` tags for [formatting](https://learn.microsoft.com/en-us/dotnet/api/system.string.format?view=net-8.0).
+
+Here is example packs content:
+
+`en.json`
+```JSON
+{
+  "typeLang": "Type language key (or {0}):",
+  "exitKey": "exit",
+  "example": "Language switched to English",
+  "formatMe": "You have typed: \"{0}\""
+}
+```
+
+`es.json`
+```JSON
+{
+  "typeLang": "Escriba la clave de idioma (o {0}):",
+  "exitKey": "salir",
+  "example": "Idioma cambiado a español",
+  "formatMe": "Has escrito: \"{0}\""
+}
+```
+
+`ru.json`
+```JSON
+{
+  "typeLang": "Введите язык (или {0}):",
+  "exitKey": "выйти",
+  "example": "Язык сменён на русский",
+  "formatMe": "Вы ввели: \"{0}\""
+}
+```
+
+## Get Language Packs
+
+To get langpacks initialize a new instance of `ILocalizator`. The only implementation at the moment is `StoredLocalizator`. Create one, using the path to your saved packs.
+
+```C#
+var storage = new StoredLocalizator("locals");
+```
+
+In this example your projects' hierarchy could look like this:
+
+> * YourProject
+>   * /locals
+>     * en.json
+>     * es.json
+>     * ru.json
+>   * Program.cs
+
+## Resolve Strings
+
+To resolve appropriate string use `ILocalizator.ResolveString(...)` or `ILocalizator.ResolveStringOrFallback(...)` methods.
+
+```C#
+
+_[Back to Contents](#Contents)_
+
+# Model
 
 ## Usage
 

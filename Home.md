@@ -1,5 +1,7 @@
 # SKitLs.Utils.Localizations
 
+[RU Home Page Available](https://github.com/SKitLs-dev/SKitLs.Utils.Localizations/wiki/Home-RU)
+
 # Contents
 * [Usage Example](#Usage-Example)
   * [Create Language Pack](#Create-Language-Pack)

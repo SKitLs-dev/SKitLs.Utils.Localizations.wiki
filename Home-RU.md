@@ -9,7 +9,7 @@
   * [ILocalizator](#ILocalizator)
     * [StoredLocalizator](#StoredLocalizator)
   * [LangHelper](#LangHelper)
-* Real Case: [How to create localized console interface with supported language changing](#Пример-Программы)
+* Кейс: [Создание консоли с локализованным интерфейсом и сменой языка](#Пример-Программы)
   * [Код](#Код)
   * [Вывод](#Вывод)
 

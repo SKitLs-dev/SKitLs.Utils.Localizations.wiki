@@ -1,5 +1,8 @@
 # SKitLs.Utils.Localizations
 
+The project provides mechanisms for automatic localization of your application content. Using the project's capabilities, instead of hard-coded strings, you can replace text interface elements in the code with their keys and move all string values ​​into separate localization packages.
+Keys will be automatically resolved in the required language and substituted before display.
+
 [RU Home Page Available](https://github.com/SKitLs-dev/SKitLs.Utils.Localizations/wiki/Home-RU)
 
 # Contents

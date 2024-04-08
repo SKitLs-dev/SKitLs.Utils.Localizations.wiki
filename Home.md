@@ -17,7 +17,7 @@ Keys will be automatically resolved in the required language and substituted bef
 * Real Case: [How to create localized console interface with supported language changing](#Program-Example)
   * [Code](#Code)
   * [Outputs](#Outputs)
-* [Localizators Performance Comparison](Localizators-Performance-Comparison)
+* [Localizators Performance Comparison](#Localizators-Performance-Comparison)
 
 [IETF-Lang]: https://en.wikipedia.org/wiki/IETF_language_tag
 [IETF-Lang-MUsed]: https://en.wikipedia.org/wiki/IETF_language_tag#List_of_common_primary_language_subtags
@@ -140,7 +140,7 @@ _**Not Implemented Yet**_
 
 Stores part of the most used strings in-memory.
 
-See [Localizators Performance Comparison](Localizators-Performance-Comparison).
+See [Localizators Performance Comparison](#Localizators-Performance-Comparison).
 
 ## LangHelper
 

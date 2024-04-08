@@ -17,6 +17,7 @@ Keys will be automatically resolved in the required language and substituted bef
 * Real Case: [How to create localized console interface with supported language changing](#Program-Example)
   * [Code](#Code)
   * [Outputs](#Outputs)
+* [Localizators Performance Comparison](Localizators-Performance-Comparison)
 
 [IETF-Lang]: https://en.wikipedia.org/wiki/IETF_language_tag
 [IETF-Lang-MUsed]: https://en.wikipedia.org/wiki/IETF_language_tag#List_of_common_primary_language_subtags
@@ -129,15 +130,17 @@ Optimizes performance by preloading all localizations to the `Dictionary<string,
 
 ### GateLocalizator
 
-_Not Implemented Yet_
+The `GateLocalizator` is `ILocalizator` default implementation.
 
 Reduces memory load by resolving the required dictionary during run-time. Degrades processing speed.
 
 ### FastAccessLocalizator
 
-_Not Implemented Yet_
+_**Not Implemented Yet**_
 
 Stores part of the most used strings in-memory.
+
+See [Localizators Performance Comparison](Localizators-Performance-Comparison).
 
 ## LangHelper
 
@@ -232,5 +235,18 @@ _v.3.0.1_
 ## Outputs
 
 ![Output example](https://github.com/SKitLs-dev/SKitLs.Utils.Localizations/assets/133913792/c1464047-3b8f-4731-9aa7-9b4e2c9c91c6)
+
+_[Back to Contents](#Contents)_
+
+
+# Localizators Performance Comparison
+
+The graphs below compare speed and memory usage for [StoredLocalizator](#StoredLocalizator) and [GateLocalizator](#GateLocalizator) depending on the amount of localized strings.
+
+![Speed Comparison](https://github.com/SKitLs-dev/SKitLs.Utils.Localizations/blob/master/docs/img/SpeedC.png)
+
+![Memory Comparison](https://github.com/SKitLs-dev/SKitLs.Utils.Localizations/blob/master/docs/img/MemoryC.png)
+
+[Source Calculations](https://github.com/SKitLs-dev/SKitLs.Utils.Localizations/blob/master/docs/LocalizatorsComparison.xlsx)
 
 _[Back to Contents](#Contents)_

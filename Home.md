@@ -1,3 +1,5 @@
+Package version (last review): 3.2.4
+
 # SKitLs.Utils.Localizations
 
 The project provides mechanisms for automatic localization of your application content. Using the project's capabilities, instead of hard-coded strings, you can replace text interface elements in the code with their keys and move all string values ​​into separate localization packages.
@@ -13,8 +15,10 @@ Keys will be automatically resolved in the required language and substituted bef
 * [Model](#Model)
   * [ILocalizator](#ILocalizator)
     * [StoredLocalizator](#StoredLocalizator)
+    * [GateLocalizator](#GateLocalizator)
   * [LangHelper](#LangHelper)
-* Real Case: [How to create localized console interface with supported language changing](#Program-Example)
+* [Adding localization to your package](#Adding-localization-to-your-package)
+* [Real Case](#Program-Example): How to create localized console interface with supported language changing
   * [Code](#Code)
   * [Outputs](#Outputs)
 * [Localizators Performance Comparison](#Localizators-Performance-Comparison)
@@ -149,6 +153,99 @@ Special static class, provides helper methods for working with language codes.
 | Type           | Member                         | Description
 | :------------: | :----------------------------- | ---------------
 | `LanguageCode` | `FromTag(string tag)`          | Converts a language tag to a corresponding `LanguageCode` enumeration value.
+
+_[Back to contents](#Contents)_
+
+
+# Adding localization to your package
+
+This guide will walk you through the steps to add localization files to your .NET library before publishing it as a NuGet package. We strongly recommend placing your localization files in the `Resources/Locals` directory of your project.
+
+## Step 1: Create the Localization Files
+
+Create a Folder for Localization Files:
+- In your project directory, create a folders named `Resources/Locals` if it doesn't already exist.
+- Add your [localization files](#Create-Language-Pack) (e.g., 'en.name.json', 'fr.name.json', etc.) to the `Resources/Locals` directory.
+
+Your project structure should look like this:
+```
+ProjectRoot/
+├── Resources/
+│   └── Locals/
+│       ├── en.json
+│       ├── fr.json
+│       └── ...
+└── ...
+```
+
+## Step 2: Update Your .csproj File
+
+To ensure that the localization files are included in the NuGet package, you need to update your .csproj file. This will ensure that the files are packed correctly and are available in the right location when your package is installed.
+
+Add the following XML snippet to your .csproj file:
+
+```C#
+  <ItemGroup>
+    <Content Include="Resources/Locals/YOUR-LANGUAGE-PACK.json">
+      <Pack>true</Pack>
+      <PackagePath>contentFiles\any\any\Resources\Locals\</PackagePath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+```
+
+Explanation:
+
+- `Include="Resources/Locals/*.json"`: This line includes all JSON files in the `Resources/Locals` folder.
+- `<Pack>true</Pack>`: This ensures that the files are packed into the NuGet package.
+- `<PackagePath>contentFiles\any\any\Resources\Locals\</PackagePath>`: This specifies the path inside the NuGet package where the files will be placed. The files will be accessible in the `Resources/Locals` folder when the package is installed.
+- `<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>`: This ensures that the files are copied to the output directory during the build process.
+
+## Step 3: Test Your Package
+
+Before publishing, test your package locally to ensure that the localization files are included and correctly placed. You can do this by creating a NuGet package locally and inspecting its contents.
+
+## Recommendations for Implementation and Naming
+
+When adding localization to your package, it's crucial to follow best practices to ensure that your package is easy to maintain, integrate, and use. Below are some key recommendations:
+
+### **Always Include an English Localization**
+
+We strongly recommend that every package includes an English ('`en`') localization file. This ensures that your package can be easily ported and understood by a global audience. English is often the default language for many systems, and providing an English localization can help avoid potential issues when the package is used in different regions.
+
+### **Use Clear and Unique File Naming Conventions**
+
+To avoid conflicts and ensure clarity, we suggest using a standardized naming convention for your localization files. A good naming pattern is:
+
+`lang.project.author.json`
+
+For example:
+
+- en.myproject.johndoe.json for English localization
+- fr.myproject.johndoe.json for French localization
+- etc
+
+This pattern helps in clearly identifying the language, project, and author, reducing the chances of file name conflicts with other packages.
+
+### **Use Complex Keys for Localization Strings**
+
+To further avoid conflicts, especially when your package might be integrated into larger systems or projects, use fully qualified keys in your localization files. This approach ensures that keys are unique and descriptive.
+Instead of using simple keys like `"greeting": "Hello"` use complex, namespaced keys like: `"johndoe.myproject.greeting": "Hello"`.
+
+This method follows the format: `{author}.{project}.{key}`
+
+For example:
+
+```JSON
+{
+  "johndoe.myproject.welcomeMessage": "Welcome to My Project"
+}
+```
+
+By using this pattern, you ensure that your localization keys are unique and can coexist with other localization files in the same project, reducing the risk of accidental overwrites or key conflicts.
+
+_[Back to contents](#Contents)_
+
 
 # Program Example
 
